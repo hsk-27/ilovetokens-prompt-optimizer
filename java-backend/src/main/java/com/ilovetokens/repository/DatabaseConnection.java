@@ -1,0 +1,66 @@
+package com.ilovetokens.repository;
+
+import org.h2.tools.RunScript;
+
+import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+
+public class DatabaseConnection {
+
+    private static final String DB_URL = "jdbc:h2:./data/ilovetokens_db;DB_CLOSE_DELAY=-1;MODE=PostgreSQL";
+    private static final String DB_USER = "sa";
+    private static final String DB_PASS = "";
+
+    static {
+        try {
+            Class.forName("org.h2.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new RuntimeException("H2 Database driver not found", e);
+        }
+    }
+
+    public static Connection getConnection() throws SQLException {
+        return DriverManager.getConnection(DB_URL, DB_USER, DB_PASS);
+    }
+
+    public static void initializeDatabase() {
+        try {
+            Files.createDirectories(Paths.get("./data"));
+            try (Connection conn = getConnection()) {
+                String schemaSql = readFileContent("../../sql/schema.sql", "../sql/schema.sql", "sql/schema.sql");
+                if (schemaSql != null) {
+                    RunScript.execute(conn, new StringReader(schemaSql));
+                }
+
+                String seedSql = readFileContent("../../sql/seed.sql", "../sql/seed.sql", "sql/seed.sql");
+                if (seedSql != null) {
+                    RunScript.execute(conn, new StringReader(seedSql));
+                    System.out.println("[ILoveTokens-DB] Database schema and prompt templates synchronized successfully.");
+                } else {
+                    System.out.println("[ILoveTokens-DB] Database connected.");
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("[ILoveTokens-DB] Error initializing database: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    private static String readFileContent(String... candidatePaths) {
+        for (String p : candidatePaths) {
+            Path path = Paths.get(p);
+            if (Files.exists(path)) {
+                try {
+                    return Files.readString(path, StandardCharsets.UTF_8);
+                } catch (Exception ignored) {}
+            }
+        }
+        return null;
+    }
+}

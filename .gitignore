@@ -1,0 +1,41 @@
+# Java / Maven
+java-backend/target/
+*.class
+*.jar
+*.war
+*.ear
+*.log
+
+# Local H2 Database runtime files
+java-backend/data/
+*.mv.db
+*.trace.db
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# IDE / Editors
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environment / Secrets
+.env
+.env.*
+*.local

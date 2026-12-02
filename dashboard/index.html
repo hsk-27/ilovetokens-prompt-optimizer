@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ILoveTokens // Prompt Optimization &amp; Token Compression Gateway</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" />
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #07090e;
+      color: #f1f5f9;
+      min-height: 100vh;
+    }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+    }
+    .glass-card-glow {
+      box-shadow: 0 0 25px -5px rgba(99, 102, 241, 0.18);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .tab-btn.active {
+      background: rgba(99, 102, 241, 0.2);
+      border-color: rgba(99, 102, 241, 0.6);
+      color: #ffffff;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #07090e; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 3px; }
+  </style>
+</head>
+
+<body class="p-4 sm:p-6 lg:p-8">
+  <div class="max-w-7xl mx-auto space-y-6">
+
+    <!-- TOP HEADER -->
+    <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+      <div>
+        <div class="flex items-center gap-2 mb-1">
+          <span class="px-2.5 py-0.5 rounded text-[11px] font-mono bg-indigo-950 text-indigo-400 border border-indigo-500/30">
+            ILOVETOKENS GATEWAY v1.1
+          </span>
+          <span class="px-2 py-0.5 rounded text-[11px] font-mono bg-emerald-950/70 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+            <i data-lucide="cpu" class="w-3 h-3"></i> Java 23 Virtual Threads
+          </span>
+          <span id="llmModeBadge" class="px-2 py-0.5 rounded text-[11px] font-mono bg-purple-950/70 text-purple-300 border border-purple-500/30">
+            Agentic SLA Loop
+          </span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white flex items-center gap-3">
+          <span>Intelligent Prompt Compression &amp; Token Optimizer</span>
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1">
+          Graph TextRank (PageRank) + Prefix Trie Pruner + Code Minifier + Few-Shot Pruner + Python NLP Microservice + Embedded SQL
+        </p>
+      </div>
+
+      <!-- System Health Tickers -->
+      <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800">
+          <span class="status-dot bg-emerald-400 animate-pulse"></span>
+          <span class="text-slate-300">Java Gateway:</span>
+          <span class="text-emerald-400 font-bold">:8080</span>
+        </div>
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800">
+          <span class="status-dot bg-cyan-400 animate-pulse"></span>
+          <span class="text-slate-300">Python NLP:</span>
+          <span class="text-cyan-400 font-bold">:5050</span>
+        </div>
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800">
+          <span class="status-dot bg-indigo-400"></span>
+          <span class="text-slate-300">SQL Ledger:</span>
+          <span class="text-indigo-400 font-bold">H2 ACID</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- METRICS & TOKEN ROI OVERVIEW -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="glass-card p-4">
+        <span class="text-xs text-slate-400 font-mono uppercase">Prompts Compressed</span>
+        <div id="statTotalJobs" class="text-2xl font-bold font-mono text-white mt-1">0</div>
+        <span class="text-[11px] text-slate-500">Pipeline executions</span>
+      </div>
+      <div class="glass-card p-4">
+        <span class="text-xs text-slate-400 font-mono uppercase">Tokens Saved</span>
+        <div id="statTokensSaved" class="text-2xl font-bold font-mono text-emerald-400 mt-1">0</div>
+        <span class="text-[11px] text-slate-500">Pruned before LLM prefill</span>
+      </div>
+      <div class="glass-card p-4">
+        <span class="text-xs text-slate-400 font-mono uppercase">Avg Token Reduction</span>
+        <div id="statAvgReduction" class="text-2xl font-bold font-mono text-cyan-400 mt-1">0.0%</div>
+        <span class="text-[11px] text-slate-500">Ratio without semantic loss</span>
+      </div>
+      <div class="glass-card p-4">
+        <span class="text-xs text-slate-400 font-mono uppercase">Avg Semantic Retention</span>
+        <div id="statAvgRetention" class="text-2xl font-bold font-mono text-indigo-400 mt-1">0.0%</div>
+        <span class="text-[11px] text-slate-500">Containment &amp; ROUGE blend</span>
+      </div>
+    </div>
+
+    <!-- MAIN NAVIGATION TABS -->
+    <div class="flex items-center gap-2 border-b border-slate-800 pb-2 overflow-x-auto font-mono text-xs">
+      <button onclick="switchTab('studio')" id="tabBtnStudio" class="tab-btn active px-4 py-2 rounded-lg border border-slate-800 text-slate-300 hover:text-white transition-all flex items-center gap-2">
+        <i data-lucide="sliders" class="w-4 h-4 text-indigo-400"></i>
+        <span>Studio &amp; Optimizer</span>
+      </button>
+      <button onclick="switchTab('diff')" id="tabBtnDiff" class="tab-btn px-4 py-2 rounded-lg border border-slate-800 text-slate-300 hover:text-white transition-all flex items-center gap-2">
+        <i data-lucide="split" class="w-4 h-4 text-cyan-400"></i>
+        <span>Visual Diff &amp; Spans</span>
+      </button>
+      <button onclick="switchTab('graph')" id="tabBtnGraph" class="tab-btn px-4 py-2 rounded-lg border border-slate-800 text-slate-300 hover:text-white transition-all flex items-center gap-2">
+        <i data-lucide="git-merge" class="w-4 h-4 text-amber-400"></i>
+        <span>Interactive Graph (TextRank)</span>
+      </button>
+      <button onclick="switchTab('simulate')" id="tabBtnSimulate" class="tab-btn px-4 py-2 rounded-lg border border-slate-800 text-slate-300 hover:text-white transition-all flex items-center gap-2">
+        <i data-lucide="bot" class="w-4 h-4 text-emerald-400"></i>
+        <span>Target AI Simulator</span>
+      </button>
+      <button onclick="switchTab('sdk')" id="tabBtnSdk" class="tab-btn px-4 py-2 rounded-lg border border-slate-800 text-slate-300 hover:text-white transition-all flex items-center gap-2">
+        <i data-lucide="code-2" class="w-4 h-4 text-purple-400"></i>
+        <span>API &amp; SDK Snippets</span>
+      </button>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 1: STUDIO & OPTIMIZER WORKBENCH -->
+    <!-- ========================================================================= -->
+    <div id="tabStudio" class="space-y-6">
+      
+      <!-- TEMPLATE SELECTION CHIPS -->
+      <div class="glass-card p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs font-mono text-slate-400">
+          <i data-lucide="layers" class="w-4 h-4 text-indigo-400"></i>
+          <span class="font-bold text-white uppercase">Pre-Loaded Scenarios:</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="loadTemplate('TEMP-01')" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700/60 hover:border-indigo-500 text-xs font-mono text-slate-300 hover:text-white transition-all">
+            🤖 Bloated System Prompt
+          </button>
+          <button onclick="loadTemplate('TEMP-02')" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700/60 hover:border-cyan-500 text-xs font-mono text-slate-300 hover:text-white transition-all">
+            📚 Redundant RAG Context
+          </button>
+          <button onclick="loadTemplate('TEMP-03')" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700/60 hover:border-emerald-500 text-xs font-mono text-slate-300 hover:text-white transition-all">
+            💬 Fluffy Bug Report
+          </button>
+          <button onclick="loadTemplate('TEMP-04')" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700/60 hover:border-purple-500 text-xs font-mono text-slate-300 hover:text-white transition-all">
+            💻 Java Code Review
+          </button>
+          <button onclick="loadTemplate('TEMP-05')" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700/60 hover:border-amber-500 text-xs font-mono text-slate-300 hover:text-white transition-all">
+            🎯 Bloated Few-Shot Data
+          </button>
+        </div>
+      </div>
+
+      <!-- DUAL PANE WORKBENCH -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- LEFT: RAW INPUT PROMPT -->
+        <div class="glass-card p-5 flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-sm font-bold text-white font-mono flex items-center gap-2">
+                <i data-lucide="file-input" class="w-4 h-4 text-rose-400"></i>
+                <span>Raw Unoptimized Prompt</span>
+              </h2>
+              <span id="inputTokenBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-slate-900 text-rose-400 border border-rose-500/20">
+                0 tokens
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mb-2">Paste any verbose system prompt, RAG context chunks, or user query:</p>
+            <textarea id="rawPromptInput" rows="12" placeholder="Paste your bloated prompt here..." class="w-full p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-200 font-mono text-xs focus:outline-none focus:border-indigo-500 resize-none leading-relaxed" oninput="updateInputTokenCount()"></textarea>
+          </div>
+
+          <!-- Optimization Controls -->
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono text-slate-400 font-semibold">Compression Mode:</span>
+              <div class="flex items-center gap-2">
+                <label class="flex items-center gap-1.5 text-xs font-mono text-slate-300 cursor-pointer">
+                  <input type="radio" name="compMode" value="CONSERVATIVE" class="text-indigo-600 focus:ring-0" />
+                  <span>Conservative (80%)</span>
+                </label>
+                <label class="flex items-center gap-1.5 text-xs font-mono text-slate-300 cursor-pointer">
+                  <input type="radio" name="compMode" value="BALANCED" checked class="text-indigo-600 focus:ring-0" />
+                  <span class="text-indigo-400 font-bold">Balanced (60%)</span>
+                </label>
+                <label class="flex items-center gap-1.5 text-xs font-mono text-slate-300 cursor-pointer">
+                  <input type="radio" name="compMode" value="AGGRESSIVE" class="text-indigo-600 focus:ring-0" />
+                  <span>Aggressive (45%)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs text-slate-300 pt-2 border-t border-slate-800">
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="chkFluff" checked class="rounded text-indigo-600 focus:ring-0" />
+                <span>Trie Fluff Pruner</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="chkGraph" checked class="rounded text-indigo-600 focus:ring-0" />
+                <span>Graph TextRank</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="chkCode" checked class="rounded text-indigo-600 focus:ring-0" />
+                <span>Code Minifier</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="chkFewShot" checked class="rounded text-indigo-600 focus:ring-0" />
+                <span>Few-Shot Pruner</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="chkWhitespace" checked class="rounded text-indigo-600 focus:ring-0" />
+                <span>Whitespace Condenser</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="chkAgentic" checked class="rounded text-purple-500 focus:ring-0" />
+                <span class="text-purple-300">Agentic SLA Loop</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer">
+                <input type="checkbox" id="chkGenRefine" checked class="rounded text-purple-500 focus:ring-0" />
+                <span class="text-purple-300">Generative Refine</span>
+              </label>
+            </div>
+
+            <button onclick="executeCompression()" id="btnCompress" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-500 to-cyan-500 hover:brightness-110 text-white font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/25">
+              <i data-lucide="zap" class="w-4 h-4"></i>
+              <span>Optimize &amp; Compress Prompt</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT: OPTIMIZED PROMPT OUTPUT & ROI -->
+        <div class="glass-card p-5 flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-sm font-bold text-white font-mono flex items-center gap-2">
+                <i data-lucide="file-check-2" class="w-4 h-4 text-emerald-400"></i>
+                <span>Optimized Target Prompt (Clean Directives)</span>
+              </h2>
+              <span id="outputTokenBadge" class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-500/30">
+                0 tokens
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 mb-2">High-density prompt ready for target AI (OpenAI GPT-4o, Claude, Gemini):</p>
+            <textarea id="compressedPromptOutput" rows="12" readonly placeholder="Optimized prompt output will appear here..." class="w-full p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-emerald-300 font-mono text-xs focus:outline-none resize-none leading-relaxed"></textarea>
+          </div>
+
+          <!-- Output Analytics Box -->
+          <div id="analyticsBox" class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800/80 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono text-slate-400 font-semibold">Optimization Verdict:</span>
+              <span id="statReductionBanner" class="text-xs font-mono font-bold text-emerald-400">0% Tokens Saved</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center text-xs font-mono">
+              <div class="p-2 rounded-lg bg-slate-950 border border-slate-800">
+                <span class="text-[10px] text-slate-500 block">SEMANTIC RETENTION</span>
+                <span id="metricRetention" class="text-white font-bold">100%</span>
+              </div>
+              <div class="p-2 rounded-lg bg-slate-950 border border-slate-800">
+                <span class="text-[10px] text-slate-500 block">EST. COST / 10K CALLS</span>
+                <span id="metricCostSaved" class="text-emerald-400 font-bold">$0.00</span>
+              </div>
+              <div class="p-2 rounded-lg bg-slate-950 border border-slate-800">
+                <span class="text-[10px] text-slate-500 block">PREFILL LATENCY SAVED</span>
+                <span id="metricLatency" class="text-cyan-400 font-bold">0 ms</span>
+              </div>
+            </div>
+
+            <!-- Pipeline Transformations Log -->
+            <div id="transformationsBox" class="p-2 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-mono text-slate-400">
+              <div class="text-[10px] uppercase text-indigo-400 font-bold mb-1">Pipeline Transformations:</div>
+              <ul id="transformationsList" class="list-disc list-inside space-y-0.5 text-slate-300">
+                <li>Ready to execute pipeline</li>
+              </ul>
+            </div>
+
+            <!-- Agent Execution Trace -->
+            <div id="agentTraceBox" class="p-2 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-mono text-slate-400">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] uppercase text-purple-400 font-bold">Agent Execution Trace (Plan → Act → Observe → Reflect)</span>
+                <span id="agentMetaBadge" class="text-[10px] text-slate-500">Idle</span>
+              </div>
+              <ul id="agentTraceList" class="space-y-1 text-slate-300 max-h-32 overflow-y-auto">
+                <li class="text-slate-500">Run optimization to inspect agent planning and SLA verification steps.</li>
+              </ul>
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+              <button onclick="copyOptimizedPrompt()" class="flex-1 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-mono text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="copy" class="w-3.5 h-3.5 text-cyan-400"></i>
+                <span id="copyBtnText">Copy Prompt</span>
+              </button>
+              <button onclick="switchTab('simulate'); simulateTargetAiCall();" class="flex-1 py-2 rounded-lg bg-indigo-950/80 hover:bg-indigo-900/80 border border-indigo-500/30 text-indigo-300 font-mono text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors">
+                <i data-lucide="bot" class="w-3.5 h-3.5 text-indigo-400"></i>
+                <span>Simulate Target AI</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SQL AUDIT HISTORY TABLE -->
+      <div class="glass-card p-5">
+        <h3 class="text-sm font-bold text-white font-mono mb-3 flex items-center justify-between">
+          <span class="flex items-center gap-2">
+            <i data-lucide="database" class="w-4 h-4 text-indigo-400"></i>
+            <span>SQL Audit Ledger (H2 Persistence)</span>
+          </span>
+          <button onclick="loadHistory()" class="text-slate-400 hover:text-white"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i></button>
+        </h3>
+        <div class="max-h-60 overflow-y-auto">
+          <table class="w-full text-left text-xs font-mono">
+            <thead class="text-slate-500 border-b border-slate-800 text-[11px] sticky top-0 bg-[#0c1322]">
+              <tr>
+                <th class="py-2">JOB ID</th>
+                <th>MODE</th>
+                <th>TOKENS</th>
+                <th>SAVED</th>
+                <th>SEMANTIC</th>
+                <th>DATE</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody" class="divide-y divide-slate-800/60 text-slate-300">
+              <!-- Dynamic rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 2: VISUAL DIFF & SENTENCE SPANS -->
+    <!-- ========================================================================= -->
+    <div id="tabDiff" class="hidden space-y-6">
+      <div class="glass-card p-5">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
+          <div>
+            <h2 class="text-sm font-bold text-white font-mono flex items-center gap-2">
+              <i data-lucide="split" class="w-4 h-4 text-cyan-400"></i>
+              <span>Sentence-Level Inline Compression Diff</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">
+              Visualizes which clauses were recognized as high-value instructions vs. redundant fluff pruned by the graph algorithms.
+            </p>
+          </div>
+          <div class="flex items-center gap-3 text-xs font-mono">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-emerald-500 inline-block"></span> Retained</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-rose-500 inline-block"></span> Pruned (Strikethrough)</span>
+          </div>
+        </div>
+
+        <div id="diffViewContainer" class="p-4 rounded-xl bg-slate-950 border border-slate-800 min-h-[300px] font-mono text-xs leading-relaxed space-y-3">
+          <p class="text-slate-500">Run an optimization to view the visual diff breakdown.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 3: INTERACTIVE GRAPH CENTRALITY EXPLORER -->
+    <!-- ========================================================================= -->
+    <div id="tabGraph" class="hidden space-y-6">
+      <div class="glass-card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800 mb-4">
+          <div>
+            <h2 class="text-sm font-bold text-white font-mono flex items-center gap-2">
+              <i data-lucide="git-merge" class="w-4 h-4 text-amber-400"></i>
+              <span>Interactive Sentence Centrality Graph (TextRank / PageRank)</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">
+              Sentences are graph vertices connected by lexical overlap edges. Click any node to toggle Keep / Prune override.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="reoptimizeWithOverrides()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-mono text-xs font-bold transition-all flex items-center gap-1.5">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Re-Optimize with Overrides</span>
+            </button>
+            <button onclick="resetGraphOverrides()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-xs transition-all">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div class="relative w-full h-96 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden flex items-center justify-center">
+          <canvas id="interactiveGraphCanvas" class="w-full h-full cursor-pointer"></canvas>
+          <div id="graphHoverTooltip" class="absolute hidden p-2.5 rounded-lg bg-slate-900/95 border border-indigo-500/40 text-xs font-mono text-white shadow-xl pointer-events-none max-w-sm"></div>
+          <div id="noInteractiveGraphNotice" class="absolute text-slate-500 text-xs font-mono">
+            Execute prompt compression to generate and explore the sentence graph
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 text-xs font-mono text-slate-400 pt-3 border-t border-slate-800/80 mt-2">
+          <span>● Emerald: Primary Instruction (PageRank &gt; 1.25)</span>
+          <span>● Cyan: Retained Context</span>
+          <span>● Slate/Faded: Redundant (Pruned)</span>
+          <span class="text-amber-400">💡 Click any node to manually override retention!</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 4: TARGET AI SIMULATOR -->
+    <!-- ========================================================================= -->
+    <div id="tabSimulate" class="hidden space-y-6">
+      <div class="glass-card p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+          <div>
+            <h2 class="text-sm font-bold text-white font-mono flex items-center gap-2">
+              <i data-lucide="bot" class="w-4 h-4 text-emerald-400"></i>
+              <span>Target AI Execution Simulator</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">
+              Compare completions generated from Original vs. Compressed prompts to verify zero output degradation.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="simModeBadge" class="px-2 py-1 rounded text-[10px] font-mono bg-slate-900 border border-slate-700 text-slate-300">DETERMINISTIC_SIM</span>
+            <span class="text-xs font-mono text-slate-400">Target AI:</span>
+            <select id="simTargetModel" onchange="simulateTargetAiCall()" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-white focus:outline-none focus:border-indigo-500">
+              <option value="gpt-4o">OpenAI GPT-4o ($2.50/M)</option>
+              <option value="claude-3-5-sonnet">Anthropic Claude 3.5 Sonnet ($3.00/M)</option>
+              <option value="gemini-1-5-pro">Google Gemini 1.5 Pro ($1.25/M)</option>
+              <option value="llama-3-70b">Meta Llama 3 70B ($0.79/M)</option>
+              <option value="gpt-4o-mini">OpenAI GPT-4o-mini ($0.15/M)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Simulation Comparison Banner -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center font-mono text-xs">
+          <div class="p-3 rounded-lg bg-slate-950 border border-slate-800">
+            <span class="text-[10px] text-slate-500 block">OUTPUT FIDELITY SCORE</span>
+            <span id="simFidelityScore" class="text-base font-bold text-emerald-400">99.8%</span>
+            <span class="text-[10px] text-slate-400">Identical code correctness</span>
+          </div>
+          <div class="p-3 rounded-lg bg-slate-950 border border-slate-800">
+            <span class="text-[10px] text-slate-500 block">TTFT PREFILL SPEEDUP</span>
+            <span id="simLatencyReduction" class="text-base font-bold text-cyan-400">38.2%</span>
+            <span class="text-[10px] text-slate-400">Faster first token</span>
+          </div>
+          <div class="p-3 rounded-lg bg-slate-950 border border-slate-800">
+            <span class="text-[10px] text-slate-500 block">ORIGINAL PREFILL LATENCY</span>
+            <span id="simOrigLatency" class="text-base font-bold text-rose-400">148 ms</span>
+            <span class="text-[10px] text-slate-400">At frontier rate</span>
+          </div>
+          <div class="p-3 rounded-lg bg-slate-950 border border-slate-800">
+            <span class="text-[10px] text-slate-500 block">COMPRESSED PREFILL LATENCY</span>
+            <span id="simCompLatency" class="text-base font-bold text-emerald-400">92 ms</span>
+            <span class="text-[10px] text-slate-400">ILoveTokens optimized</span>
+          </div>
+        </div>
+
+        <!-- Side-by-Side Outputs -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <span class="text-xs font-mono text-slate-400 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-rose-400"></span> Output from Raw Bloated Prompt
+            </span>
+            <textarea id="simOrigOutput" rows="10" readonly class="w-full p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-slate-300 font-mono text-xs focus:outline-none resize-none leading-relaxed"></textarea>
+          </div>
+          <div class="space-y-2">
+            <span class="text-xs font-mono text-emerald-400 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Output from ILoveTokens Compressed Prompt
+            </span>
+            <textarea id="simCompOutput" rows="10" readonly class="w-full p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-emerald-300 font-mono text-xs focus:outline-none resize-none leading-relaxed"></textarea>
+          </div>
+        </div>
+
+        <!-- Multi-Model Pricing Matrix -->
+        <div class="pt-3 border-t border-slate-800">
+          <h4 class="text-xs font-bold text-white font-mono mb-2 uppercase">Cross-Model Cost Savings Matrix (For this prompt)</h4>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs font-mono">
+              <thead class="text-slate-500 border-b border-slate-800 text-[11px]">
+                <tr>
+                  <th class="py-2">FRONTIER MODEL</th>
+                  <th>INPUT RATE</th>
+                  <th>SAVED / CALL</th>
+                  <th>MONTHLY SAVED (50K/DAY)</th>
+                  <th>LATENCY CUT</th>
+                </tr>
+              </thead>
+              <tbody id="pricingTableBody" class="divide-y divide-slate-800/60 text-slate-300">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 5: API & SDK INTEGRATION SNIPPETS -->
+    <!-- ========================================================================= -->
+    <div id="tabSdk" class="hidden space-y-6">
+      <div class="glass-card p-5 space-y-4">
+        <div>
+          <h2 class="text-sm font-bold text-white font-mono flex items-center gap-2">
+            <i data-lucide="code-2" class="w-4 h-4 text-purple-400"></i>
+            <span>Plug-and-Play Integration Snippets</span>
+          </h2>
+          <p class="text-xs text-slate-400 mt-1">
+            Drop ILoveTokens directly in front of your OpenAI, Anthropic, or Gemini client calls to automate token savings across your backend.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 border-b border-slate-800 pb-2 text-xs font-mono">
+          <button onclick="switchSdkLang('python')" id="sdkBtnPython" class="px-3 py-1.5 rounded-lg bg-indigo-950 border border-indigo-500/40 text-white font-bold">Python (Requests)</button>
+          <button onclick="switchSdkLang('langchain')" id="sdkBtnLangchain" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white">Python (LangChain)</button>
+          <button onclick="switchSdkLang('java')" id="sdkBtnJava" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white">Java 23 (HttpClient)</button>
+          <button onclick="switchSdkLang('curl')" id="sdkBtnCurl" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white">cURL</button>
+        </div>
+
+        <div class="relative">
+          <pre id="sdkCodeBlock" class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-emerald-300 font-mono text-xs leading-relaxed overflow-x-auto"></pre>
+          <button onclick="copySdkCode()" class="absolute top-3 right-3 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-mono flex items-center gap-1">
+            <i data-lucide="copy" class="w-3 h-3"></i>
+            <span id="sdkCopyText">Copy</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CLIENT CONTROLLER SCRIPT -->
+  <script>
+    const API_BASE = "http://localhost:8080";
+    let templatesData = [];
+    let lastOptimizationResult = null;
+    let forceKeepSet = new Set();
+    let forcePruneSet = new Set();
+    let currentSdkLang = 'python';
+
+    async function init() {
+      if (window.lucide) window.lucide.createIcons();
+      await loadSystemStatus();
+      await loadTemplates();
+      await loadHistory();
+      await loadStats();
+      updateSdkSnippet();
+      // Load default template 1
+      loadTemplate('TEMP-01');
+    }
+
+    async function loadSystemStatus() {
+      try {
+        const res = await fetch(`${API_BASE}/api/status`);
+        const status = await res.json();
+        const badge = document.getElementById('llmModeBadge');
+        if (badge && status.llmProvider) {
+          badge.textContent = status.llmProvider === 'GEMINI_API'
+            ? 'Agentic Loop • Gemini Live'
+            : 'Agentic Loop • Local Mode';
+        }
+      } catch (e) {}
+    }
+
+    function switchTab(tab) {
+      const tabs = ['studio', 'diff', 'graph', 'simulate', 'sdk'];
+      tabs.forEach(t => {
+        const el = document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        const btn = document.getElementById(`tabBtn${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        if (el) el.classList.toggle('hidden', t !== tab);
+        if (btn) btn.classList.toggle('active', t === tab);
+      });
+      if (window.lucide) window.lucide.createIcons();
+      if (tab === 'graph' && lastOptimizationResult) {
+        setTimeout(renderInteractiveGraph, 50);
+      }
+    }
+
+    async function loadTemplates() {
+      try {
+        const res = await fetch(`${API_BASE}/api/templates`);
+        const data = await res.json();
+        templatesData = data.templates || [];
+      } catch (e) {
+        console.warn("Templates load failed:", e);
+      }
+    }
+
+    function loadTemplate(templateId) {
+      const t = templatesData.find(x => x.templateId === templateId);
+      if (t) {
+        document.getElementById('rawPromptInput').value = t.rawPrompt;
+        updateInputTokenCount();
+        forceKeepSet.clear();
+        forcePruneSet.clear();
+      }
+    }
+
+    function updateInputTokenCount() {
+      const text = document.getElementById('rawPromptInput').value;
+      const count = Math.max(Math.round(text.length / 3.8), text.trim() ? 1 : 0);
+      document.getElementById('inputTokenBadge').textContent = `${count} tokens`;
+    }
+
+    async function loadStats() {
+      try {
+        const res = await fetch(`${API_BASE}/api/stats`);
+        const stats = await res.json();
+        document.getElementById('statTotalJobs').textContent = stats.totalJobs || 0;
+        document.getElementById('statTokensSaved').textContent = (stats.totalTokensSaved || 0).toLocaleString();
+        document.getElementById('statAvgReduction').textContent = `${stats.avgCompressionRatio || 0}%`;
+        document.getElementById('statAvgRetention').textContent = `${stats.avgSemanticRetention || 0}%`;
+      } catch (e) {}
+    }
+
+    async function loadHistory() {
+      try {
+        const res = await fetch(`${API_BASE}/api/history`);
+        const data = await res.json();
+        const list = data.history || [];
+
+        const tbody = document.getElementById('historyTableBody');
+        if (list.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-slate-500">No prompt jobs recorded yet. Run your first optimization above!</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = list.map(item => `
+          <tr class="hover:bg-slate-900/40">
+            <td class="py-2.5 text-indigo-400 font-bold">${item.jobId}</td>
+            <td><span class="px-2 py-0.5 rounded text-[10px] bg-slate-900 border border-slate-800 text-slate-300">${item.mode}</span></td>
+            <td>${item.originalTokens} ➔ ${item.compressedTokens}</td>
+            <td class="text-emerald-400 font-bold">${(item.compressionRatio * 100).toFixed(1)}%</td>
+            <td class="text-cyan-400">${(item.semanticScore * 100).toFixed(1)}%</td>
+            <td class="text-slate-500 text-[11px]">${item.createdAt.replace('T', ' ').substring(0, 16)}</td>
+          </tr>
+        `).join('');
+      } catch (e) {}
+    }
+
+    async function executeCompression() {
+      const prompt = document.getElementById('rawPromptInput').value;
+      if (!prompt.trim()) return;
+
+      const btn = document.getElementById('btnCompress');
+      const origText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-spin mr-1">⚙</span> Compressing Prompt...`;
+
+      const mode = document.querySelector('input[name="compMode"]:checked').value;
+      const removeFluff = document.getElementById('chkFluff').checked;
+      const enableGraphCentrality = document.getElementById('chkGraph').checked;
+      const minifyCode = document.getElementById('chkCode').checked;
+      const pruneFewShot = document.getElementById('chkFewShot').checked;
+      const minifyWhitespace = document.getElementById('chkWhitespace').checked;
+      const agenticMode = document.getElementById('chkAgentic').checked;
+      const enableGenerativeRefine = document.getElementById('chkGenRefine').checked;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/compress`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: "Prompt Studio Optimization",
+            prompt,
+            mode,
+            removeFluff,
+            enableGraphCentrality,
+            minifyCode,
+            pruneFewShot,
+            minifyWhitespace,
+            agenticMode,
+            enableGenerativeRefine,
+            forceKeepNodes: Array.from(forceKeepSet),
+            forcePruneNodes: Array.from(forcePruneSet)
+          })
+        });
+
+        const data = await res.json();
+        lastOptimizationResult = data;
+        renderOptimizationResult(data);
+        renderVisualDiff(data.sentenceSpans || []);
+        renderPricingTable(data.pricingComparison || {});
+        await loadHistory();
+        await loadStats();
+      } catch (e) {
+        alert("Optimization request failed: " + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origText;
+        if (window.lucide) window.lucide.createIcons();
+      }
+    }
+
+    function reoptimizeWithOverrides() {
+      switchTab('studio');
+      executeCompression();
+    }
+
+    function resetGraphOverrides() {
+      forceKeepSet.clear();
+      forcePruneSet.clear();
+      if (lastOptimizationResult) {
+        renderInteractiveGraph();
+      }
+    }
+
+    function renderOptimizationResult(data) {
+      document.getElementById('compressedPromptOutput').value = data.compressedPrompt;
+      document.getElementById('outputTokenBadge').textContent = `${data.compressedTokens} tokens`;
+
+      const pct = (data.compressionRatio * 100).toFixed(1);
+      document.getElementById('statReductionBanner').textContent = `${data.originalTokens} ➔ ${data.compressedTokens} tokens (${pct}% Saved!)`;
+
+      document.getElementById('metricRetention').textContent = `${(data.semanticScore * 100).toFixed(1)}%`;
+      document.getElementById('metricCostSaved').textContent = `$${(data.costSavedUsd * 10000).toFixed(2)}`;
+      document.getElementById('metricLatency').textContent = `${data.latencySavedMs} ms`;
+
+      // Render Transformations
+      const transList = document.getElementById('transformationsList');
+      if (data.transformations && data.transformations.length > 0) {
+        transList.innerHTML = data.transformations.map(t => `<li>${t}</li>`).join('');
+      } else {
+        transList.innerHTML = `<li>No algorithmic mutations triggered (input was already compact)</li>`;
+      }
+
+      // Render Agent Execution Trace
+      const traceList = document.getElementById('agentTraceList');
+      const metaBadge = document.getElementById('agentMetaBadge');
+      if (metaBadge) {
+        metaBadge.textContent = `${data.strategy || 'STANDARD_PIPELINE'} • ${data.agentIterations || 1} iter`;
+      }
+      if (traceList) {
+        const trace = data.agentTrace || [];
+        if (trace.length > 0) {
+          const phaseColors = {
+            PLAN: 'text-indigo-400',
+            ACT: 'text-cyan-400',
+            OBSERVE: 'text-emerald-400',
+            REFLECT: 'text-amber-400'
+          };
+          traceList.innerHTML = trace.map(s => `
+            <li class="flex items-start gap-1.5">
+              <span class="font-bold shrink-0 ${phaseColors[s.phase] || 'text-slate-300'}">[${s.phase}]</span>
+              <span>${s.detail}</span>
+            </li>
+          `).join('');
+        } else {
+          traceList.innerHTML = `<li class="text-slate-500">Single-pass mode executed (Agentic SLA loop disabled).</li>`;
+        }
+      }
+    }
+
+    function renderVisualDiff(spans) {
+      const container = document.getElementById('diffViewContainer');
+      if (!spans || spans.length === 0) {
+        container.innerHTML = `<p class="text-slate-500">Run an optimization to view the visual diff breakdown.</p>`;
+        return;
+      }
+
+      container.innerHTML = spans.map(s => {
+        if (s.kept) {
+          const badgeColor = s.classification === 'PRIMARY_INSTRUCTION' 
+            ? 'bg-emerald-950 text-emerald-300 border-emerald-500/30' 
+            : 'bg-cyan-950 text-cyan-300 border-cyan-500/30';
+          return `
+            <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800 flex items-start gap-3">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold border ${badgeColor} shrink-0 mt-0.5">
+                ${s.classification}
+              </span>
+              <span class="text-slate-200">${s.text}</span>
+            </div>
+          `;
+        } else {
+          return `
+            <div class="p-2.5 rounded-lg bg-rose-950/20 border border-rose-900/30 flex items-start gap-3">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-950 text-rose-400 border border-rose-500/30 shrink-0 mt-0.5">
+                REDUNDANT (PRUNED)
+              </span>
+              <span class="line-through text-slate-500">${s.text}</span>
+            </div>
+          `;
+        }
+      }).join('');
+    }
+
+    function renderPricingTable(pricing) {
+      const tbody = document.getElementById('pricingTableBody');
+      const rows = Object.values(pricing);
+      if (rows.length === 0) return;
+
+      tbody.innerHTML = rows.map(m => `
+        <tr class="hover:bg-slate-900/40">
+          <td class="py-2.5 text-white font-bold">${m.name}</td>
+          <td class="text-slate-400">${m.input_rate}</td>
+          <td class="text-emerald-400">$${m.cost_saved_per_call_usd.toFixed(6)}</td>
+          <td class="text-cyan-400 font-bold">$${m.monthly_saved_usd.toLocaleString()}</td>
+          <td class="text-indigo-400">${m.latency_saved_ms} ms</td>
+        </tr>
+      `).join('');
+    }
+
+    async function simulateTargetAiCall() {
+      const orig = document.getElementById('rawPromptInput').value;
+      const comp = document.getElementById('compressedPromptOutput').value || orig;
+      const model = document.getElementById('simTargetModel').value;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/simulate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            originalPrompt: orig,
+            compressedPrompt: comp,
+            model: model
+          })
+        });
+
+        const data = await res.json();
+        const modeBadge = document.getElementById('simModeBadge');
+        if (modeBadge) modeBadge.textContent = data.execution_mode || 'DETERMINISTIC_SIM';
+        document.getElementById('simFidelityScore').textContent = `${(data.fidelity_score * 100).toFixed(1)}%`;
+        document.getElementById('simLatencyReduction').textContent = `${data.latency_reduction_pct || 35.0}%`;
+        document.getElementById('simOrigLatency').textContent = `${data.original_prefill_ms || 140} ms`;
+        document.getElementById('simCompLatency').textContent = `${data.compressed_prefill_ms || 90} ms`;
+
+        document.getElementById('simOrigOutput').value = data.output_original || "Simulation running...";
+        document.getElementById('simCompOutput').value = data.output_compressed || "Simulation running...";
+      } catch (e) {
+        console.warn("Simulation call failed:", e);
+      }
+    }
+
+    let interactiveNodePos = [];
+
+    function renderInteractiveGraph() {
+      if (!lastOptimizationResult) return;
+      const nodes = lastOptimizationResult.graphNodes || [];
+      const edges = lastOptimizationResult.graphEdges || [];
+
+      const notice = document.getElementById('noInteractiveGraphNotice');
+      if (notice) notice.style.display = nodes.length > 0 ? 'none' : 'block';
+
+      const canvas = document.getElementById('interactiveGraphCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width = canvas.parentElement.clientWidth;
+      const h = canvas.height = canvas.parentElement.clientHeight;
+
+      ctx.clearRect(0, 0, w, h);
+      if (nodes.length === 0) return;
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const r = Math.min(w, h) * 0.38;
+
+      interactiveNodePos = nodes.map((n, i) => {
+        const angle = (i / nodes.length) * Math.PI * 2 - Math.PI / 2;
+        let isKept = n.kept;
+        if (forceKeepSet.has(n.id)) isKept = true;
+        if (forcePruneSet.has(n.id)) isKept = false;
+
+        return {
+          id: n.id,
+          x: cx + Math.cos(angle) * r,
+          y: cy + Math.sin(angle) * r,
+          label: `S${n.id + 1}`,
+          fullText: n.fullText || n.label,
+          score: n.score,
+          classification: n.classification,
+          kept: isKept
+        };
+      });
+
+      // Draw Edges
+      edges.forEach(e => {
+        const p1 = interactiveNodePos.find(x => x.id === e.from);
+        const p2 = interactiveNodePos.find(x => x.id === e.to);
+        if (!p1 || !p2) return;
+
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.strokeStyle = 'rgba(99, 102, 241, 0.35)';
+        ctx.lineWidth = Math.min(e.weight * 4.5, 3.5);
+        ctx.stroke();
+      });
+
+      // Draw Nodes
+      interactiveNodePos.forEach(n => {
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.kept ? 14 : 10, 0, Math.PI * 2);
+
+        if (n.classification === 'PRIMARY_INSTRUCTION' && n.kept) {
+          ctx.fillStyle = '#10b981'; // Emerald
+        } else if (n.kept) {
+          ctx.fillStyle = '#06b6d4'; // Cyan
+        } else {
+          ctx.fillStyle = '#334155'; // Slate
+        }
+
+        if (n.kept) {
+          ctx.shadowBlur = 14;
+          ctx.shadowColor = ctx.fillStyle;
+        }
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.strokeStyle = n.kept ? '#ffffff' : '#64748b';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.font = '11px "JetBrains Mono", monospace';
+        ctx.fillStyle = n.kept ? '#ffffff' : '#94a3b8';
+        ctx.textAlign = 'center';
+        ctx.fillText(n.label, n.x, n.y - 18);
+      });
+    }
+
+    // Interactive Canvas Click: Toggle Keep / Prune Override
+    const graphCanvas = document.getElementById('interactiveGraphCanvas');
+    if (graphCanvas) {
+      graphCanvas.addEventListener('click', (evt) => {
+        const rect = graphCanvas.getBoundingClientRect();
+        const mouseX = evt.clientX - rect.left;
+        const mouseY = evt.clientY - rect.top;
+
+        for (const n of interactiveNodePos) {
+          const dist = Math.hypot(mouseX - n.x, mouseY - n.y);
+          if (dist <= 18) {
+            // Clicked on node n
+            if (n.kept) {
+              forcePruneSet.add(n.id);
+              forceKeepSet.remove ? forceKeepSet.delete(n.id) : forceKeepSet.delete(n.id);
+            } else {
+              forceKeepSet.add(n.id);
+              forcePruneSet.delete(n.id);
+            }
+            renderInteractiveGraph();
+            break;
+          }
+        }
+      });
+
+      graphCanvas.addEventListener('mousemove', (evt) => {
+        const rect = graphCanvas.getBoundingClientRect();
+        const mouseX = evt.clientX - rect.left;
+        const mouseY = evt.clientY - rect.top;
+        const tooltip = document.getElementById('graphHoverTooltip');
+
+        let hovered = null;
+        for (const n of interactiveNodePos) {
+          if (Math.hypot(mouseX - n.x, mouseY - n.y) <= 18) {
+            hovered = n;
+            break;
+          }
+        }
+
+        if (hovered && tooltip) {
+          tooltip.style.left = `${mouseX + 15}px`;
+          tooltip.style.top = `${mouseY + 15}px`;
+          tooltip.innerHTML = `
+            <div class="font-bold text-indigo-400 mb-1">${hovered.label} (PageRank: ${hovered.score})</div>
+            <div class="text-[11px] text-slate-300 mb-1.5">"${hovered.fullText}"</div>
+            <div class="text-[10px] text-amber-400">Status: ${hovered.kept ? 'KEPT' : 'PRUNED'} (Click to toggle)</div>
+          `;
+          tooltip.classList.remove('hidden');
+        } else if (tooltip) {
+          tooltip.classList.add('hidden');
+        }
+      });
+    }
+
+    function switchSdkLang(lang) {
+      currentSdkLang = lang;
+      ['python', 'langchain', 'java', 'curl'].forEach(l => {
+        const btn = document.getElementById(`sdkBtn${l.charAt(0).toUpperCase() + l.slice(1)}`);
+        if (btn) {
+          if (l === lang) {
+            btn.className = "px-3 py-1.5 rounded-lg bg-indigo-950 border border-indigo-500/40 text-white font-bold";
+          } else {
+            btn.className = "px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white";
+          }
+        }
+      });
+      updateSdkSnippet();
+    }
+
+    function updateSdkSnippet() {
+      const codeBlock = document.getElementById('sdkCodeBlock');
+      if (currentSdkLang === 'python') {
+        codeBlock.textContent = `import requests
+
+# 1. Compress prompt through ILoveTokens Gateway
+resp = requests.post("http://localhost:8080/api/compress", json={
+    "prompt": bloated_prompt,
+    "mode": "BALANCED",
+    "minifyCode": True,
+    "pruneFewShot": True
+}).json()
+
+compressed_prompt = resp["compressedPrompt"]
+print(f"ILoveTokens Saved: {resp['tokensSaved']} tokens ({resp['compressionRatio']*100:.1f}%)")
+
+# 2. Forward compressed prompt to OpenAI GPT-4o
+from openai import OpenAI
+client = OpenAI()
+completion = client.chat.completions.create(
+    model="gpt-4o",
+    messages=[{"role": "user", "content": compressed_prompt}]
+)
+print(completion.choices[0].message.content)`;
+      } else if (currentSdkLang === 'langchain') {
+        codeBlock.textContent = `from langchain_core.prompts import PromptTemplate
+import requests
+
+class ILoveTokensOptimizer:
+    def __init__(self, endpoint="http://localhost:8080/api/compress"):
+        self.endpoint = endpoint
+
+    def compress(self, prompt: str) -> str:
+        res = requests.post(self.endpoint, json={"prompt": prompt, "mode": "BALANCED"}).json()
+        return res["compressedPrompt"]
+
+# Wrap standard LangChain invocation
+optimizer = ILoveTokensOptimizer()
+optimized_prompt = optimizer.compress(raw_system_prompt + "\\n" + rag_documents)`;
+      } else if (currentSdkLang === 'java') {
+        codeBlock.textContent = `import java.net.URI;
+import java.net.http.*;
+import org.json.JSONObject;
+
+// ILoveTokens Java 23 Client Integration
+HttpClient client = HttpClient.newHttpClient();
+JSONObject payload = new JSONObject()
+    .put("prompt", bloatedPrompt)
+    .put("mode", "BALANCED");
+
+HttpRequest request = HttpRequest.newBuilder()
+    .uri(URI.create("http://localhost:8080/api/compress"))
+    .header("Content-Type", "application/json")
+    .POST(HttpRequest.BodyPublishers.ofString(payload.toString()))
+    .build();
+
+HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+JSONObject result = new JSONObject(response.body());
+String optimizedPrompt = result.getString("compressedPrompt");`;
+      } else if (currentSdkLang === 'curl') {
+        codeBlock.textContent = `curl -X POST http://localhost:8080/api/compress \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "title": "Production Gateway Call",
+    "prompt": "Hello! You are an advanced AI assistant. Please kindly note...",
+    "mode": "BALANCED",
+    "minifyCode": true,
+    "pruneFewShot": true
+  }'`;
+      }
+    }
+
+    function copySdkCode() {
+      const code = document.getElementById('sdkCodeBlock').textContent;
+      navigator.clipboard.writeText(code);
+      const btn = document.getElementById('sdkCopyText');
+      btn.textContent = "Copied! ✓";
+      setTimeout(() => btn.textContent = "Copy", 2000);
+    }
+
+    function copyOptimizedPrompt() {
+      const text = document.getElementById('compressedPromptOutput').value;
+      if (!text) return;
+
+      navigator.clipboard.writeText(text);
+      const btnText = document.getElementById('copyBtnText');
+      btnText.textContent = "Copied! ✓";
+      setTimeout(() => {
+        btnText.textContent = "Copy Prompt";
+      }, 2500);
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
